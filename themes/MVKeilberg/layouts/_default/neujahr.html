@@ -36,6 +36,44 @@
         outline: 2px solid rgba(13, 110, 253, 0.35);
         border-radius: 8px;
     }
+
+    .group-item.no-data {
+        cursor: default;
+    }
+
+    .tour-dot {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        flex: none;
+    }
+
+    .tour-pin {
+        width: 30px;
+        height: 30px;
+        border-radius: 50% 50% 50% 0;
+        background: var(--pin-color);
+        transform: rotate(-45deg);
+        border: 2px solid #fff;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .tour-pin span {
+        transform: rotate(45deg);
+        color: #fff;
+        font-weight: 700;
+        font-size: 13px;
+        line-height: 1;
+    }
+
+    .tour-pin.stale {
+        filter: grayscale(0.8);
+        opacity: 0.6;
+    }
 </style>
 
 <div class="container pt-4 pb-5" id="silvester">
@@ -51,13 +89,13 @@
             <div class="rounded-3 shadow-sm border" style="height: 65vh; min-height: 420px; overflow: hidden;">
                 <div id="map" style="height: 100%; width: 100%;"></div>
             </div>
-            <p class="text-muted mt-2 mb-0">Standortdaten werden live aktualisiert.</p>
+            <p id="mapStatus" class="text-muted mt-2 mb-0" aria-live="polite">Verbinde mit dem Live-Dienst …</p>
         </div>
 
         <div class="col-lg-4 pt-4 pt-lg-0">
             <div class="p-3 rounded-3 shadow-sm border bg-white">
-                <h3 class="fw-semibold text-secondary mb-2">Gruppen</h3>
-                <div id="groupList" class="text-muted small">Keine aktuellen Daten verfügbar. Warte auf Daten …</div>
+                <h3 class="fw-semibold text-secondary mb-2">Touren</h3>
+                <div id="groupList" class="text-muted small">Warte auf Daten …</div>
             </div>
         </div>
     </div>
@@ -76,247 +114,237 @@
     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 
 <script>
-    const API_URL = {{ .Params.location_api | default "/update" | printf "%q" | safeJS }};
-    const POLL_MS = 5000;
+    (function () {
+        const API_URL = {{ .Params.location_api | default "/update" | printf "%q" | safeJS }};
+        const POLL_MS = 10000;
+        const TIMEOUT_MS = 8000;
+        const STALE_S = 10 * 60;           // ältere Standorte grau zeigen
+        const CLUBHOUSE = [49.977298266144714, 9.255421284031236];
+        const CLUBHOUSE_ZOOM = 15;
+        const FOCUS_ZOOM = 17;
+        const COLORS = ["#c1121f", "#1d4ed8", "#2a9d8f", "#e76f51", "#7b2cbf", "#6c757d"];
 
-    const CLUBHOUSE = [49.977298266144714, 9.255421284031236];
-    const CLUBHOUSE_ZOOM = 15;
+        const map = L.map("map").setView(CLUBHOUSE, CLUBHOUSE_ZOOM);
+        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            maxZoom: 19,
+            attribution: "&copy; OpenStreetMap-Mitwirkende"
+        }).addTo(map);
 
-    const map = L.map("map").setView(CLUBHOUSE, CLUBHOUSE_ZOOM);
+        const markers = new Map();        // Tourname -> Leaflet-Marker
+        let tourOrder = [];                // Reihenfolge der Touren laut Dienst
+        let shownKey = "";                 // welche Touren gerade auf der Karte sind
+        let timer = null;
 
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19,
-        attribution: '&copy; OpenStreetMap-Mitwirkende'
-    }).addTo(map);
-
-    const markers = new Map();
-
-    function escapeHtml(str) {
-        return String(str || "")
-            .replaceAll("&", "&amp;")
-            .replaceAll("<", "&lt;")
-            .replaceAll(">", "&gt;")
-            .replaceAll('"', "&quot;")
-            .replaceAll("'", "&#039;");
-    }
-
-    function fmtTime(tsSeconds) {
-        try {
-            const d = new Date(tsSeconds * 1000);
-            return d.toLocaleTimeString("de-DE", {
-                hour: "2-digit",
-                minute: "2-digit",
-                hour12: false
-            });
-        } catch {
-            return "";
+        function escapeHtml(str) {
+            return String(str ?? "")
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll('"', "&quot;")
+                .replaceAll("'", "&#039;");
         }
-    }
 
-    const COLOR_ORDER = ["red", "blue", "green", "orange", "violet", "yellow", "grey", "black"];
-    const ICON_BASE = "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/";
-
-    const iconCache = new Map();
-
-    function hashStringToInt(s) {
-        let h = 0;
-        for (let i = 0; i < s.length; i++) {
-            h = ((h << 5) - h) + s.charCodeAt(i);
-            h |= 0;
-        }
-        return Math.abs(h);
-    }
-
-    function colorForGroup(name) {
-        const idx = hashStringToInt(name) % COLOR_ORDER.length;
-        return COLOR_ORDER[idx];
-    }
-
-    function getIconForGroup(name) {
-        if (iconCache.has(name)) return iconCache.get(name);
-
-        const color = colorForGroup(name);
-        const icon = new L.Icon({
-            iconUrl: `${ICON_BASE}marker-icon-${color}.png`,
-            shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
-            iconSize: [25, 41],
-            iconAnchor: [12, 41],
-            popupAnchor: [1, -34],
-            shadowSize: [41, 41]
+        const CLOCK = new Intl.DateTimeFormat("de-DE", {
+            timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit", hour12: false
         });
 
-        iconCache.set(name, icon);
-        return icon;
-    }
-
-    function updateSidebar(groupsObj) {
-        const el = document.getElementById("groupList");
-        const names = Object.keys(groupsObj || {}).sort((a, b) => a.localeCompare(b, "de"));
-
-        if (names.length === 0) {
-            el.innerHTML = "Keine aktuellen Daten verfügbar. Warte auf Daten …";
-            return;
+        function clock(tsSeconds) {
+            return CLOCK.format(new Date(tsSeconds * 1000));
         }
 
-        el.innerHTML = names.map(name => {
-            const g = groupsObj[name] || {};
-            const t = g.ts ? fmtTime(g.ts) : "";
-            const user = g.user ? `,${g.user}` : "";
-            const color = colorForGroup(name);
-
-            return `
-                <div class="d-flex justify-content-between align-items-baseline py-1 group-item"
-                     role="button"
-                     tabindex="0"
-                     data-group="${escapeHtml(name)}"
-                     style="cursor:pointer;">
-                    <span class="d-flex align-items-center gap-2">
-                        <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${color};"></span>
-                        <span>
-                            <span class="fw-semibold text-primary">${escapeHtml(name)}</span>
-                            <span class="text-muted">${escapeHtml(user)}</span>
-                        </span>
-                    </span>
-                    <span class="text-muted">${escapeHtml(t)}</span>
-                </div>
-            `;
-        }).join("");
-    }
-
-    const FOCUS_ZOOM = 17;
-
-    function focusGroupByName(name) {
-        const m = markers.get(name);
-        if (!m) return;
-
-        const ll = m.getLatLng();
-        map.flyTo(ll, Math.max(map.getZoom(), FOCUS_ZOOM), { duration: 0.6 });
-        m.openPopup();
-    }
-
-    document.getElementById("groupList").addEventListener("click", (e) => {
-        const item = e.target.closest(".group-item");
-        if (!item) return;
-        const name = item.getAttribute("data-group");
-        if (!name) return;
-        focusGroupByName(name);
-    });
-
-    document.getElementById("groupList").addEventListener("keydown", (e) => {
-        if (e.key !== "Enter" && e.key !== " ") return;
-        const item = e.target.closest(".group-item");
-        if (!item) return;
-        e.preventDefault();
-        const name = item.getAttribute("data-group");
-        if (!name) return;
-        focusGroupByName(name);
-    });
-
-    let lastGroupCount = 0;
-    let hasSetInitialView = false;
-
-    function setInitialOrAutoFit(groupLatLngs) {
-        const count = groupLatLngs.length;
-
-        if (count === 0) {
-            map.setView(CLUBHOUSE, CLUBHOUSE_ZOOM);
-            hasSetInitialView = true;
-            lastGroupCount = 0;
-            return;
+        function ago(seconds) {
+            if (seconds < 60) return "gerade eben";
+            return `vor ${Math.floor(seconds / 60)} Min`;
         }
 
-        if (count === 1) {
-            const bounds = L.latLngBounds(groupLatLngs);
-            map.fitBounds(bounds.pad(0.6));
-            hasSetInitialView = true;
-            lastGroupCount = 1;
-            return;
+        function colorFor(name) {
+            const i = tourOrder.indexOf(name);
+            return COLORS[(i >= 0 ? i : tourOrder.length) % COLORS.length];
         }
 
-        if (count !== lastGroupCount || !hasSetInitialView) {
-            const bounds = L.latLngBounds(groupLatLngs);
-            map.fitBounds(bounds.pad(0.25));
-            hasSetInitialView = true;
+        function labelFor(name) {
+            const digits = String(name).replace(/\D+/g, "");
+            return (digits || String(name).charAt(0) || "?").slice(0, 2);
         }
 
-        lastGroupCount = count;
-    }
+        function iconFor(name, stale) {
+            return L.divIcon({
+                className: "",
+                html: `<div class="tour-pin${stale ? " stale" : ""}" style="--pin-color:${colorFor(name)}"><span>${escapeHtml(labelFor(name))}</span></div>`,
+                iconSize: [30, 30],
+                iconAnchor: [15, 36],
+                popupAnchor: [0, -32]
+            });
+        }
 
-    async function fetchAndRender() {
-        try {
-            const res = await fetch(API_URL, { cache: "no-store" });
+        function setStatus(text, isError) {
+            const el = document.getElementById("mapStatus");
+            el.textContent = text;
+            el.classList.toggle("text-danger", Boolean(isError));
+            el.classList.toggle("text-muted", !isError);
+        }
 
-            if (res.status === 204) {
-                updateSidebar({});
-                for (const [name, m] of markers.entries()) {
-                    map.removeLayer(m);
-                    markers.delete(name);
-                }
-                setInitialOrAutoFit([]);
+        // Saubere Daten aus der Antwort: nur bekannte Felder, nur gültige Zahlen.
+        function readGroups(data) {
+            const out = [];
+            const groups = (data && typeof data.groups === "object" && data.groups) || {};
+            for (const [name, g] of Object.entries(groups)) {
+                const lat = Number(g && g.lat);
+                const lon = Number(g && g.lon);
+                const ts = Number(g && g.ts);
+                if (!Number.isFinite(lat) || !Number.isFinite(lon) || !Number.isFinite(ts)) continue;
+                if (Math.abs(lat) > 90 || Math.abs(lon) > 180) continue;
+                out.push({ name: String(name).slice(0, 40), lat, lon, ts });
+            }
+            return out;
+        }
+
+        function renderSidebar(groups, now) {
+            const el = document.getElementById("groupList");
+            const byName = new Map(groups.map(g => [g.name, g]));
+            const names = tourOrder.length ? [...tourOrder] : [];
+            for (const g of groups) if (!names.includes(g.name)) names.push(g.name);
+
+            if (!names.length) {
+                el.textContent = "Gerade ist keine Tour unterwegs.";
                 return;
             }
 
-            if (!res.ok) throw new Error("HTTP " + res.status);
+            el.innerHTML = names.map(name => {
+                const g = byName.get(name);
+                const age = g ? Math.max(0, now - g.ts) : null;
+                const info = g
+                    ? `${ago(age)}${age > STALE_S ? " (älter)" : ""}`
+                    : "nicht unterwegs";
+                const attrs = g
+                    ? `role="button" tabindex="0" data-group="${escapeHtml(name)}" style="cursor:pointer;"`
+                    : "";
+                return `
+                    <div class="d-flex justify-content-between align-items-baseline py-1 px-1 group-item${g ? "" : " no-data"}" ${attrs}>
+                        <span class="d-flex align-items-center gap-2">
+                            <span class="tour-dot" style="background:${colorFor(name)};"></span>
+                            <span class="fw-semibold ${g ? "text-primary" : "text-muted"}">${escapeHtml(name)}</span>
+                        </span>
+                        <span class="text-muted">${escapeHtml(info)}</span>
+                    </div>`;
+            }).join("");
+        }
 
-            const data = await res.json();
-            const groups = (data && data.groups) ? data.groups : {};
-
-            updateSidebar(groups);
-
-            const activeNames = new Set(Object.keys(groups));
-            const latlngs = [];
-
-            for (const name of Object.keys(groups)) {
-                const g = groups[name] || {};
-                const lat = Number(g.lat);
-                const lon = Number(g.lon);
-                if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
-
-                latlngs.push(L.latLng(lat, lon));
-
-                const timeStr = g.ts ? fmtTime(g.ts) : "";
-                const userStr = g.user ? g.user : "";
-
-                const popupHtml = `
+        function renderMarkers(groups, now) {
+            const seen = new Set();
+            for (const g of groups) {
+                seen.add(g.name);
+                const age = Math.max(0, now - g.ts);
+                const stale = age > STALE_S;
+                const osm = `https://www.openstreetmap.org/?mlat=${g.lat}&mlon=${g.lon}#map=18/${g.lat}/${g.lon}`;
+                const popup = `
                     <div>
-                        <div class="fw-semibold">${escapeHtml(name)}</div>
-                        <div class="text-muted small">${lat.toFixed(6)}, ${lon.toFixed(6)}</div>
-                        <div class="text-muted small">${escapeHtml(userStr)}${timeStr ? " • " + escapeHtml(timeStr) : ""}</div>
-                        ${g.osm ? `<div class="mt-2"><a href="${g.osm}" target="_blank" rel="noopener">OpenStreetMap öffnen</a></div>` : ""}
-                    </div>
-                `;
-
-                const icon = getIconForGroup(name);
-                const pos = [lat, lon];
-
-                if (!markers.has(name)) {
-                    const m = L.marker(pos, { icon }).addTo(map);
-                    m.bindPopup(popupHtml);
-                    markers.set(name, m);
+                        <div class="fw-semibold">${escapeHtml(g.name)}</div>
+                        <div class="text-muted small">Stand: ${escapeHtml(ago(age))} (${escapeHtml(clock(g.ts))} Uhr)</div>
+                        <div class="mt-2"><a href="${escapeHtml(osm)}" target="_blank" rel="noopener">In OpenStreetMap öffnen</a></div>
+                    </div>`;
+                let m = markers.get(g.name);
+                if (!m) {
+                    m = L.marker([g.lat, g.lon], { icon: iconFor(g.name, stale), title: g.name }).addTo(map);
+                    m.bindPopup(popup);
+                    m._stale = stale;
+                    markers.set(g.name, m);
                 } else {
-                    const m = markers.get(name);
-                    m.setLatLng(pos);
-                    m.setIcon(icon);
-                    m.setPopupContent(popupHtml);
+                    m.setLatLng([g.lat, g.lon]);
+                    if (m._stale !== stale) {
+                        m.setIcon(iconFor(g.name, stale));
+                        m._stale = stale;
+                    }
+                    m.setPopupContent(popup);
                 }
             }
-
             for (const [name, m] of markers.entries()) {
-                if (!activeNames.has(name)) {
+                if (!seen.has(name)) {
                     map.removeLayer(m);
                     markers.delete(name);
                 }
             }
-
-            setInitialOrAutoFit(latlngs);
-
-        } catch (e) {
-            console.log("fetchAndRender error:", e);
         }
-    }
 
-    fetchAndRender();
-    setInterval(fetchAndRender, POLL_MS);
+        // Nur neu ausrichten, wenn sich ändert, welche Touren zu sehen sind; sonst bleibt die Karte,
+        // wie der Besucher sie gezoomt oder verschoben hat.
+        function fitIfNeeded(groups) {
+            const key = groups.map(g => g.name).sort().join("|");
+            if (key === shownKey) return;
+            shownKey = key;
+            if (!groups.length) return;
+            if (groups.length === 1) {
+                map.setView([groups[0].lat, groups[0].lon], Math.max(map.getZoom(), 16));
+            } else {
+                map.fitBounds(L.latLngBounds(groups.map(g => [g.lat, g.lon])).pad(0.25));
+            }
+        }
+
+        async function refresh() {
+            const ctrl = new AbortController();
+            const t = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+            try {
+                const res = await fetch(API_URL, { cache: "no-store", signal: ctrl.signal });
+                if (res.status === 204) {
+                    renderAll({ groups: {} });
+                    return;
+                }
+                if (!res.ok) throw new Error("HTTP " + res.status);
+                renderAll(await res.json());
+            } catch (e) {
+                setStatus("Keine Verbindung zum Live-Dienst. Neuer Versuch läuft …", true);
+            } finally {
+                clearTimeout(t);
+            }
+        }
+
+        function renderAll(data) {
+            if (data && Array.isArray(data.tours)) {
+                tourOrder = data.tours.map(t => String(t).slice(0, 40)).slice(0, 10);
+            }
+            const now = Number.isFinite(Number(data && data.now)) ? Number(data.now) : Math.floor(Date.now() / 1000);
+            const groups = readGroups(data);
+            renderSidebar(groups, now);
+            renderMarkers(groups, now);
+            fitIfNeeded(groups);
+            setStatus(groups.length
+                ? `Live, aktualisiert um ${clock(now)} Uhr.`
+                : "Live-Dienst erreichbar, gerade ist keine Tour unterwegs.", false);
+        }
+
+        function focusGroup(name) {
+            const m = markers.get(name);
+            if (!m) return;
+            map.flyTo(m.getLatLng(), Math.max(map.getZoom(), FOCUS_ZOOM), { duration: 0.6 });
+            m.openPopup();
+        }
+
+        const list = document.getElementById("groupList");
+        list.addEventListener("click", (e) => {
+            const item = e.target.closest(".group-item[data-group]");
+            if (item) focusGroup(item.getAttribute("data-group"));
+        });
+        list.addEventListener("keydown", (e) => {
+            if (e.key !== "Enter" && e.key !== " ") return;
+            const item = e.target.closest(".group-item[data-group]");
+            if (!item) return;
+            e.preventDefault();
+            focusGroup(item.getAttribute("data-group"));
+        });
+
+        // Nur abfragen, solange die Seite sichtbar ist.
+        function start() {
+            if (timer) return;
+            refresh();
+            timer = setInterval(refresh, POLL_MS);
+        }
+        function stop() {
+            clearInterval(timer);
+            timer = null;
+        }
+        document.addEventListener("visibilitychange", () => (document.hidden ? stop() : start()));
+        if (!document.hidden) start();
+    })();
 </script>
 
 <script>
