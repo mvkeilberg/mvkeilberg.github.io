@@ -43,9 +43,9 @@
   <meta property="og:site_name" content="{{ $.Site.Params.title }}">
   <meta property="og:type" content="website">
   {{ if .Params.image }}
-  <meta property="og:image" content="{{ .Params.image }}">
+  <meta property="og:image" content="{{ .Params.image | absURL }}">
   {{ else }}
-  <meta property="og:image" content="{{ $.Site.Params.logo }}">
+  <meta property="og:image" content="{{ $.Site.Params.logo | absURL }}">
   {{ end }}
 
   <!-- Structured Data (JSON-LD for Google Rich Snippets) -->

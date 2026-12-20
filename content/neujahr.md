@@ -1,8 +1,8 @@
 ---
-title: "Neujahrsspielen an Silvester"
+title: "Neujahrsanspielen"
 layout: "neujahr"
-description: "Der Musikverein Keilberg wünscht ein frohes neues Jahr und spielt an festen Stationen im Ort. Hier finden Sie alle Touren, Zeiten und den Live-Standort der Gruppen."
-href: "/silvester"
+description: "Der Musikverein Keilberg wünscht ein frohes neues Jahr. Hier finden Sie unsere Touren, Zeiten und den Live-Standort unserer Gruppen zum traditionellen Neujahresanspielen."
+image: /images/neujahr-vorschau.jpg
 location_api: https://mvk-neujahr.mvk-neujahr.workers.dev/update
 ---
 
