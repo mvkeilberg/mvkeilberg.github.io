@@ -6,7 +6,7 @@ image: /images/neujahr-vorschau.jpg
 location_api: https://mvk-neujahr.mvk-neujahr.workers.dev/update
 ---
 
-## Tourenübersicht 2025
+## Tourenübersicht 2026
 Wir freuen uns sehr über Ihren Beifall und Ihre Spende und wünschen ein fröhliches **„Prosit Neujahr!“**
 
 | Uhrzeit | Tour 1            | Uhrzeit | Tour 2                 |
