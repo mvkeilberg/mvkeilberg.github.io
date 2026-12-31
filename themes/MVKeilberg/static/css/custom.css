@@ -22,17 +22,6 @@ h6,
   /* Deep Blue from logo */
 }
 
-html,
-body,
-.tooltip,
-.popover {
-  font-family: "Smooch Sans", sans-serif;
-  font-weight: 300;
-  /* Increased base font size */
-  color: #333;
-  /* Dark Gray for readability */
-}
-
 code,
 kbd,
 pre,
@@ -49,11 +38,13 @@ textarea {
   font-family: inherit;
 }
 
-/* Primary Colors */
+/* Colors, taken from the coat of arms (static/images/wappen.png) */
 :root {
-  --bs-primary: #2058af;
-  /* Updated Primary Blue */
-  --bs-primary-rgb: 32, 88, 175;
+  --bs-primary: #002f73;
+  --bs-primary-rgb: 0, 47, 115;
+  --primary-dark: #001f4d;
+  --primary-pale: #e3e9f2;
+  --accent: #fedb5b;
 }
 
 /* Solid Primary Button */
@@ -66,21 +57,21 @@ textarea {
 }
 
 .btn-primary:hover {
-  background-color: #16458c;
+  background-color: var(--primary-dark);
   /* Darker shade for hover */
-  border-color: #16458c;
+  border-color: var(--primary-dark);
 }
 
 /* Outline Primary Button */
 .btn-outline-primary {
-  border-color: #2058af;
-  color: #2058af;
+  border-color: var(--bs-primary);
+  color: var(--bs-primary);
 }
 
 .btn-outline-primary:hover {
   color: #fff;
-  background-color: #2058af;
-  border-color: #2058af;
+  background-color: var(--bs-primary);
+  border-color: var(--bs-primary);
 }
 
 /* Links */
@@ -90,7 +81,7 @@ a {
 }
 
 a:hover {
-  color: #16458c;
+  color: var(--primary-dark);
 }
 
 .card-body {
@@ -110,35 +101,51 @@ a:hover {
   color: #fff;
 }
 
-html,
+/* 1rem is 18px on this site */
+html {
+  font-size: 1.125rem;
+}
+
 body,
 .tooltip,
 .popover {
-  font-family: "Smooch Sans", sans-serif;
-  font-weight: 300;
-  font-size: 1.125rem;
-  /* Increased base font size slightly */
+  font-family: "Source Sans 3", system-ui, sans-serif;
+  font-weight: 400;
+  font-size: 1rem;
   color: #333;
 }
 
-/* Ensure paragraphs and text are slightly larger */
 p {
-  font-size: 1.15rem;
-  /* Slight increase for readability */
   line-height: 1.6;
-  /* Improves text spacing */
+}
+
+b,
+strong {
+  font-weight: 600;
+}
+
+.lead {
+  font-size: 1.2rem;
+  font-weight: 400;
+}
+
+/* The club name in the navbar keeps the typeface of the headings */
+.navbar-brand {
+  font-family: "Smooch Sans", sans-serif;
+  font-size: 1.35rem;
+  font-weight: 500;
 }
 
 /* Headings and links in the content */
 .card-heading {
   margin-bottom: 0.75rem;
   font-size: 2.1rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--bs-primary);
 }
 
 .text-link {
-  font-weight: 500;
+  font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
@@ -149,6 +156,7 @@ p {
   margin-top: -0.5rem;
   padding: 3rem 0;
   background: var(--bs-primary);
+  border-bottom: 6px solid var(--accent);
 }
 
 .page-band h1,
@@ -163,14 +171,48 @@ p {
 }
 
 .page-band h1 {
-  margin-bottom: 0.5rem;
-  font-size: 2.2rem;
-  font-weight: 700;
+  margin-bottom: 0.75rem;
+  font-size: 2.1rem;
+  font-weight: 600;
+  line-height: 1.1;
 }
 
 @media (min-width: 992px) {
   .page-band h1 {
-    font-size: 3rem;
+    font-size: 2.8rem;
+  }
+}
+
+/* Same height on all pages, room for three lines of text. The home page is
+   higher because of the photo. */
+@media (min-width: 992px) {
+  .page-band {
+    min-height: 16rem;
+  }
+}
+
+/* The coat of arms as a line drawing on the right side of the band.
+   Only where there is room next to the text. */
+.crest {
+  display: none;
+}
+
+@media (min-width: 1200px) {
+  .page-band > .container {
+    position: relative;
+  }
+
+  .page-band > .container > p {
+    max-width: 38rem;
+  }
+
+  .crest {
+    display: block;
+    position: absolute;
+    /* Same distance to the upper and the lower edge of the band */
+    top: -1.4rem;
+    right: 0.75rem;
+    height: 12.5rem;
   }
 }
 
@@ -178,7 +220,7 @@ p {
    fills the rest of high screens. Elsewhere it stays light grey. */
 .home-band-bottom,
 #content:has(.home-band-bottom) + .site-footer {
-  background: #dbe6f6;
+  background: var(--primary-pale);
 }
 
 #content:has(.home-band-bottom) + .site-footer {
@@ -342,12 +384,12 @@ p {
 /* Line below a news title, usually the date of the event */
 .card-date {
   margin-top: -0.5rem;
-  font-weight: 500;
+  font-weight: 600;
   color: #5c636a;
 }
 
 .news-content {
-  max-width: 45rem;
+  max-width: 40rem;
 }
 
 .news-content > :last-child {
