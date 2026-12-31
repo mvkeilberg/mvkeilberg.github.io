@@ -1,52 +1,169 @@
 {{ define "content" }}
 
 <style>
-    .table-responsive {
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        background: #fff;
-        border-radius: 12px;
-        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-        margin: 1rem 0;
+    #silvester {
+        --tour-1: #c1121f;
+        --tour-2: #1d4ed8;
     }
 
-    .table thead th {
-        background-color: #f1f3f5;
-        font-weight: 600;
-        border-bottom: 0;
+    .tour-map {
+        position: relative;
+        isolation: isolate;
+        height: 20rem;
+        overflow: hidden;
     }
 
-    .table-responsive>table {
-        width: max-content;
-        min-width: 100%;
-    }
-
-    .table td,
-    .table th {
-        padding-left: 16px;
-        padding-right: 16px;
-    }
-
-    .group-item:hover {
-        background: rgba(13, 110, 253, 0.06);
-        border-radius: 8px;
-    }
-
-    .group-item:focus {
-        outline: 2px solid rgba(13, 110, 253, 0.35);
-        border-radius: 8px;
-    }
-
-    .group-item.no-data {
-        cursor: default;
-    }
-
-    .tour-dot {
-        display: inline-block;
-        width: 12px;
-        height: 12px;
-        border-radius: 50%;
+    .tour-number {
+        display: inline-grid;
+        place-items: center;
         flex: none;
+        width: 1.5rem;
+        height: 1.5rem;
+        border-radius: 50%;
+        background: var(--pin-color);
+        color: #fff;
+        font-family: "MVK Text", sans-serif;
+        font-size: 0.8rem;
+        font-weight: 700;
+    }
+
+    .map-legend {
+        position: absolute;
+        z-index: 1000;
+        top: 0.6rem;
+        right: 0.6rem;
+        padding: 0.3rem;
+        border-radius: 0.5rem;
+        background: rgba(255, 255, 255, 0.95);
+        box-shadow: 0 1px 6px rgba(0, 0, 0, 0.3);
+    }
+
+    .map-legend button {
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        width: 100%;
+        padding: 0.3rem 0.45rem;
+        border: 0;
+        border-radius: 0.35rem;
+        background: none;
+        color: #212529;
+        font-size: 0.95rem;
+        font-weight: 600;
+        line-height: 1.2;
+        text-align: left;
+    }
+
+    .map-legend button:hover {
+        background: var(--primary-pale);
+    }
+
+    .map-legend small {
+        margin-left: auto;
+        padding-left: 0.5rem;
+        color: #5c6570;
+        font-size: 0.85rem;
+        font-weight: 400;
+    }
+
+    .map-legend p {
+        margin: 0;
+        padding: 0.3rem 0.5rem;
+        color: #44505f;
+        font-size: 0.95rem;
+        line-height: 1.3;
+    }
+
+    /* Nobody is on their way: the map steps back, the timetable matters more */
+    .tour-map.is-idle .leaflet-tile-pane {
+        opacity: 0.55;
+        filter: grayscale(0.5);
+    }
+
+    .map-status {
+        color: #5c6570;
+        font-size: 0.9rem;
+    }
+
+    .tour-lists {
+        margin-bottom: 2rem;
+    }
+
+    .tour-tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .tour-tabs button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.6rem;
+        padding: 0.65rem;
+        border: 0;
+        border-bottom: 3px solid #d5dbe4;
+        background: none;
+        color: #5c6570;
+        font-weight: 600;
+    }
+
+    .tour-tabs button[aria-pressed="true"] {
+        border-color: var(--pin-color);
+        color: #212529;
+    }
+
+    .tour-list h3 {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        margin: 0;
+        padding-bottom: 0.6rem;
+        border-bottom: 3px solid var(--pin-color);
+        color: var(--bs-primary);
+        font-size: 1.6rem;
+    }
+
+    .tour-list ol {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .tour-list li {
+        display: flex;
+        gap: 1.1rem;
+        padding: 0.42rem 0.5rem;
+        border-bottom: 1px solid #e4e8ee;
+    }
+
+    .tour-list time {
+        min-width: 3rem;
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+    }
+
+    /* Phones show one list at a time, the tabs replace the headings */
+    @media (max-width: 767.98px) {
+        .tour-list h3,
+        .tour-list:not(.is-shown) {
+            display: none;
+        }
+    }
+
+    @media (min-width: 768px) {
+        .tour-map {
+            height: 24rem;
+        }
+
+        .tour-tabs {
+            display: none;
+        }
+
+        .tour-lists {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+        }
     }
 
     .tour-pin {
@@ -78,27 +195,15 @@
 
 {{ partial "page_band.html" . }}
 <div class="container py-5" id="silvester">
-    <div class="row align-items-start">
-        <div class="col-lg-8">
-            <div class="rounded-3 shadow-sm border" style="height: 65vh; min-height: 420px; overflow: hidden;">
-                <div id="map" style="height: 100%; width: 100%;"></div>
-            </div>
-            <p id="mapStatus" class="text-muted mt-2 mb-0" aria-live="polite">Verbinde mit dem Live-Dienst …</p>
-            <button id="mapResume" type="button" class="btn btn-sm btn-outline-secondary mt-2" hidden>Weiter aktualisieren</button>
-        </div>
-
-        <div class="col-lg-4 pt-4 pt-lg-0">
-            <div class="p-3 rounded-3 shadow-sm border bg-white">
-                <h3 class="fw-semibold text-secondary mb-2">Touren</h3>
-                <div id="groupList" class="text-muted small">Warte auf Daten …</div>
-            </div>
-        </div>
+    <div class="tour-map rounded-3 shadow-sm border">
+        <div id="map" style="height: 100%; width: 100%;"></div>
+        <div id="groupList" class="map-legend" hidden></div>
     </div>
+    <p id="mapStatus" class="map-status mt-2 mb-0" aria-live="polite">Verbinde mit dem Live-Dienst …</p>
+    <button id="mapResume" type="button" class="btn btn-sm btn-outline-secondary mt-2" hidden>Weiter aktualisieren</button>
 
-    <div class="row pt-5">
-        <div class="col-12">
-            {{- .Content | safeHTML -}}
-        </div>
+    <div class="pt-4">
+        {{- .Content | safeHTML -}}
     </div>
 </div>
 
@@ -158,7 +263,23 @@
             return COLORS[(i >= 0 ? i : tourOrder.length) % COLORS.length];
         }
 
+        // On 30 December there is often only one group. Its number would be confusing then,
+        // because the two numbered tours are on New Year's Eve.
+        let singleGroup = false;
+
+        function isSingleGroup(groups, now) {
+            const day = new Intl.DateTimeFormat("en-CA", {
+                timeZone: "Europe/Berlin", month: "2-digit", day: "2-digit"
+            }).format(new Date(now * 1000));
+            return groups.length === 1 && day === "12-30";
+        }
+
+        function titleFor(name) {
+            return singleGroup ? "Unsere Tour" : name;
+        }
+
         function labelFor(name) {
+            if (singleGroup) return "♪";
             const digits = String(name).replace(/\D+/g, "");
             return (digits || String(name).charAt(0) || "?").slice(0, 2);
         }
@@ -177,7 +298,6 @@
             const el = document.getElementById("mapStatus");
             el.textContent = text;
             el.classList.toggle("text-danger", Boolean(isError));
-            el.classList.toggle("text-muted", !isError);
         }
 
         // Saubere Daten aus der Antwort: nur bekannte Felder, nur gültige Zahlen.
@@ -195,34 +315,25 @@
             return out;
         }
 
-        function renderSidebar(groups, now) {
+        // The legend lies on the map and only lists the groups that are on their way.
+        function renderLegend(groups, now) {
             const el = document.getElementById("groupList");
-            const byName = new Map(groups.map(g => [g.name, g]));
-            const names = tourOrder.length ? [...tourOrder] : [];
-            for (const g of groups) if (!names.includes(g.name)) names.push(g.name);
-
-            if (!names.length) {
-                el.textContent = "Gerade ist keine Tour unterwegs.";
+            const order = name => (tourOrder.includes(name) ? tourOrder.indexOf(name) : tourOrder.length);
+            const sorted = [...groups].sort((a, b) => order(a.name) - order(b.name));
+            el.hidden = false;
+            el.closest(".tour-map").classList.toggle("is-idle", !sorted.length);
+            if (!sorted.length) {
+                el.innerHTML = "<p>Gerade ist keine Tour unterwegs.</p>";
                 return;
             }
-
-            el.innerHTML = names.map(name => {
-                const g = byName.get(name);
-                const age = g ? Math.max(0, now - g.ts) : null;
-                const info = g
-                    ? `${ago(age)}${age > STALE_S ? " (älter)" : ""}`
-                    : "nicht unterwegs";
-                const attrs = g
-                    ? `role="button" tabindex="0" data-group="${escapeHtml(name)}" style="cursor:pointer;"`
-                    : "";
+            el.innerHTML = sorted.map(g => {
+                const age = Math.max(0, now - g.ts);
                 return `
-                    <div class="d-flex justify-content-between align-items-baseline py-1 px-1 group-item${g ? "" : " no-data"}" ${attrs}>
-                        <span class="d-flex align-items-center gap-2">
-                            <span class="tour-dot" style="background:${colorFor(name)};"></span>
-                            <span class="fw-semibold ${g ? "text-primary" : "text-muted"}">${escapeHtml(name)}</span>
-                        </span>
-                        <span class="text-muted">${escapeHtml(info)}</span>
-                    </div>`;
+                    <button type="button" data-group="${escapeHtml(g.name)}">
+                        <span class="tour-number" style="--pin-color:${colorFor(g.name)}">${escapeHtml(labelFor(g.name))}</span>
+                        ${escapeHtml(titleFor(g.name))}
+                        <small>${escapeHtml(ago(age))}${age > STALE_S ? " (älter)" : ""}</small>
+                    </button>`;
             }).join("");
         }
 
@@ -235,21 +346,22 @@
                 const osm = `https://www.openstreetmap.org/?mlat=${g.lat}&mlon=${g.lon}#map=18/${g.lat}/${g.lon}`;
                 const popup = `
                     <div>
-                        <div class="fw-semibold">${escapeHtml(g.name)}</div>
+                        <div class="fw-semibold">${escapeHtml(titleFor(g.name))}</div>
                         <div class="text-muted small">Stand: ${escapeHtml(ago(age))} (${escapeHtml(clock(g.ts))} Uhr)</div>
                         <div class="mt-2"><a href="${escapeHtml(osm)}" target="_blank" rel="noopener">In OpenStreetMap öffnen</a></div>
                     </div>`;
+                const look = `${stale}|${labelFor(g.name)}`;
                 let m = markers.get(g.name);
                 if (!m) {
-                    m = L.marker([g.lat, g.lon], { icon: iconFor(g.name, stale), title: g.name }).addTo(map);
+                    m = L.marker([g.lat, g.lon], { icon: iconFor(g.name, stale), title: titleFor(g.name) }).addTo(map);
                     m.bindPopup(popup);
-                    m._stale = stale;
+                    m._look = look;
                     markers.set(g.name, m);
                 } else {
                     m.setLatLng([g.lat, g.lon]);
-                    if (m._stale !== stale) {
+                    if (m._look !== look) {
                         m.setIcon(iconFor(g.name, stale));
-                        m._stale = stale;
+                        m._look = look;
                     }
                     m.setPopupContent(popup);
                 }
@@ -272,7 +384,10 @@
             if (groups.length === 1) {
                 map.setView([groups[0].lat, groups[0].lon], Math.max(map.getZoom(), 16));
             } else {
-                map.fitBounds(L.latLngBounds(groups.map(g => [g.lat, g.lon])).pad(0.25));
+                // More room at the top, so that the legend does not cover a pin
+                map.fitBounds(L.latLngBounds(groups.map(g => [g.lat, g.lon])), {
+                    paddingTopLeft: [50, 130], paddingBottomRight: [50, 40], maxZoom: FOCUS_ZOOM
+                });
             }
         }
 
@@ -300,12 +415,13 @@
             }
             const now = Number.isFinite(Number(data && data.now)) ? Number(data.now) : Math.floor(Date.now() / 1000);
             const groups = readGroups(data);
-            renderSidebar(groups, now);
+            singleGroup = isSingleGroup(groups, now);
+            renderLegend(groups, now);
             renderMarkers(groups, now);
             fitIfNeeded(groups);
             setStatus(groups.length
                 ? `Live, aktualisiert um ${clock(now)} Uhr.`
-                : "Live-Dienst erreichbar, gerade ist keine Tour unterwegs.", false);
+                : "", false);
         }
 
         function focusGroup(name) {
@@ -317,15 +433,8 @@
 
         const list = document.getElementById("groupList");
         list.addEventListener("click", (e) => {
-            const item = e.target.closest(".group-item[data-group]");
+            const item = e.target.closest("[data-group]");
             if (item) focusGroup(item.getAttribute("data-group"));
-        });
-        list.addEventListener("keydown", (e) => {
-            if (e.key !== "Enter" && e.key !== " ") return;
-            const item = e.target.closest(".group-item[data-group]");
-            if (!item) return;
-            e.preventDefault();
-            focusGroup(item.getAttribute("data-group"));
         });
 
         // Nur abfragen, solange die Seite sichtbar ist und jemand sie in den letzten 10 Minuten bedient hat.
@@ -373,26 +482,60 @@
 </script>
 
 <script>
+    // Turns the table "Uhrzeit | Tour 1 | Uhrzeit | Tour 2" of the page into one list per tour.
     (function () {
-        const tables = document.querySelectorAll(".container table, main table, article table");
+        const table = document.querySelector("#silvester table");
+        if (!table) return;
 
-        for (const table of tables) {
-            table.classList.add("table", "table-hover", "align-middle");
-            table.classList.add("table-sm");
+        const text = cell => (cell ? cell.textContent.trim() : "");
+        const add = (parent, tag, content, className) => {
+            const el = document.createElement(tag);
+            if (className) el.className = className;
+            if (content) el.textContent = content;
+            return parent.appendChild(el);
+        };
+        const heads = [...table.tHead.rows[0].cells];
+        const rows = [...table.tBodies[0].rows];
+        const tabs = document.createElement("div");
+        const lists = document.createElement("div");
+        tabs.className = "tour-tabs";
+        lists.className = "tour-lists";
 
-            for (const cell of table.querySelectorAll("th, td")) {
-                cell.classList.add("text-nowrap");
-            }
-
-            const parent = table.parentElement;
-            if (parent && parent.classList.contains("table-responsive")) continue;
-
-            const wrapper = document.createElement("div");
-            wrapper.className = "table-responsive";
-
-            table.parentNode.insertBefore(wrapper, table);
-            wrapper.appendChild(table);
+        function show(index) {
+            [...lists.children].forEach((el, i) => el.classList.toggle("is-shown", i === index));
+            [...tabs.children].forEach((el, i) => el.setAttribute("aria-pressed", String(i === index)));
         }
+
+        for (let col = 0; col + 1 < heads.length; col += 2) {
+            const index = col / 2;
+            const name = text(heads[col + 1]);
+            const color = `var(--tour-${index + 1})`;
+
+            const tab = add(tabs, "button");
+            tab.type = "button";
+            tab.style.setProperty("--pin-color", color);
+            add(tab, "span", String(index + 1), "tour-number");
+            tab.append(name);
+            tab.addEventListener("click", () => show(index));
+
+            const section = add(lists, "section", "", "tour-list");
+            section.style.setProperty("--pin-color", color);
+            const heading = add(section, "h3");
+            add(heading, "span", String(index + 1), "tour-number");
+            heading.append(name);
+
+            const list = add(section, "ol");
+            for (const row of rows) {
+                const place = text(row.cells[col + 1]);
+                if (!place) continue;
+                const item = add(list, "li");
+                add(item, "time", text(row.cells[col]));
+                add(item, "span", place);
+            }
+        }
+
+        show(0);
+        table.replaceWith(tabs, lists);
     })();
 </script>
 

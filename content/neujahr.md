@@ -7,7 +7,6 @@ location_api: https://mvk-neujahr.mvk-neujahr.workers.dev/update
 ---
 
 ## Tourenübersicht 2026
-Wir freuen uns sehr über Ihren Beifall und Ihre Spende und wünschen ein fröhliches **„Prosit Neujahr!“**
 
 | Uhrzeit | Tour 1            | Uhrzeit | Tour 2                 |
 |--------:|----------------------------|--------:|--------------------------------|
@@ -30,3 +29,4 @@ Wir freuen uns sehr über Ihren Beifall und Ihre Spende und wünschen ein fröhl
 | 14:00 | Morgenweg 3                 | 14:00 | Am Wingert                    |
 | 14:20 | Steinweg 13                 | 14:20 | Am Schmelzenberg 11           |
 
+Wir freuen uns sehr über Ihren Beifall und Ihre Spende und wünschen ein fröhliches **„Prosit Neujahr!“**
