@@ -1,7 +1,7 @@
 ---
 title: "Kontakt"
 layout: "contact"
-description: "Nehmen Sie mit uns Kontakt auf. Wir freuen uns auf Ihre Nachricht!"
+description: "Sie haben Fragen zu unserem Verein oder möchten selbst mitspielen? Wir freuen uns auf Ihre Nachricht!"
 href: "/kontakt"
 btn_text: "Jetzt Kontaktieren"
 preview_text: "Sie haben Fragen zu unserem Verein oder möchten selbst mitspielen? Wir freuen uns auf Ihre Nachricht!"
