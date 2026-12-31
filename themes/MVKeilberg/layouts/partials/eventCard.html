@@ -1,0 +1,31 @@
+<!--
+    Creates the block for one event page.
+    Front matter used: title, resources.images, link_url, link_text
+    If link_url is set, the image, the title and a text link lead there.
+-->
+{{- $link := .Params.link_url -}}
+{{- $image := "" -}}
+{{- with .Params.resources -}}{{- range first 1 .images -}}{{- with .src -}}
+{{- if resources.Get . -}}{{- $image = . -}}{{- end -}}
+{{- end -}}{{- end -}}{{- end -}}
+<article class="event">
+    {{- if $image -}}
+    {{- $args := dict "image" $image "title" .Title "class" "event-image" "widths" (dict "xl" 60) -}}
+    <div class="event-photo">
+        {{- if $link -}}
+        <a href="{{ $link }}" tabindex="-1" aria-hidden="true">{{ partial "responsive_image.html" $args }}</a>
+        {{- else -}}
+        {{ partial "responsive_image.html" $args }}
+        {{- end -}}
+    </div>
+    {{- end }}
+    <div class="event-text text-break">
+        <h2 class="card-heading">
+            {{- if $link }}<a href="{{ $link }}">{{ .Title }}</a>{{ else }}{{ .Title }}{{ end -}}
+        </h2>
+        {{ .Content }}
+        {{- if $link }}
+        <p><a href="{{ $link }}" class="text-link">{{ .Params.link_text | default "Mehr" }}</a></p>
+        {{- end }}
+    </div>
+</article>

@@ -1,37 +1,49 @@
-<!-- 
-    Creates a card with a top-carousel or a top-image.
-    - Title: The main title of the card
+<!--
+    Creates a news entry: image (or carousel) on the left, text on the right,
+    stacked on small screens.
+    - Context: The page, needed for the links
+    - Title, Subtitle: Heading and the line below it
     - Content: The main body text
     - Images: A slice of images (title, src)
-    - Widths: Column widths (e.g., md 50 -> col-md-6)
+    - widths: Image widths, see responsive_image.html
+    - details: Show links to the neighbouring pages
+    - teaser: Cut long texts and link to the full page. Needs an image, the
+      entry is then as high as the image. See the script in aktuelles/list.html.
 -->
-<div class="card border-0 shadow-sm rounded-3 overflow-hidden">
-    {{- partial "card_top.html" (dict "images" .Images "title" .Title "widths" .widths) -}}
-
-    <div class="card-body p-4">
-        <h5 class="card-title text-primary fw-bold">{{ .Title }}</h5>
-        {{ if .Subtitle }}
-        <h6 class="card-subtitle mb-3 text-secondary">{{ .Subtitle }}</h6>
-        {{ end }}
-
-        <div class="card-text text-break blocksatz">
+{{- $hasImage := false -}}
+{{- range .Images -}}{{- with .src -}}{{- if resources.Get . -}}{{- $hasImage = true -}}{{- end -}}{{- end -}}{{- end -}}
+{{- $teaser := and .teaser $hasImage -}}
+<article class="news{{ if $hasImage }} has-image{{ end }}{{ if $teaser }} news-teaser is-cut{{ end }}">
+    {{- if $hasImage }}
+    <div class="news-image">
+        {{- partial "card_top.html" (dict "images" .Images "title" .Title "widths" .widths) -}}
+    </div>
+    {{- end }}
+    <div class="news-text">
+        <h2 class="card-heading">{{ .Title }}</h2>
+        {{- with .Subtitle }}
+        <p class="card-date">{{ . }}</p>
+        {{- end }}
+        <div class="news-content text-break">
             {{ .Content }}
         </div>
+        {{- if $teaser }}
+        <p class="news-more"><a href="{{ .Context.RelPermalink }}" class="text-link">Weiterlesen<span class="visually-hidden">: {{ .Title }}</span></a></p>
+        {{- end }}
     </div>
-
-    {{- if .details -}}
-    {{ with .Context }}
-    <div class="card-footer bg-light d-flex justify-content-center py-3">
-        {{ with .PrevInSection }}
-        <a href="{{.RelPermalink}}" class="btn btn-outline-primary mx-2">&laquo; Vorherige</a>
-        {{ end }}
-        {{ with .Parent }}
-        <a href="{{.RelPermalink}}" class="btn btn-outline-primary mx-2">Alle anzeigen</a>
-        {{ end }}
-        {{ with .NextInSection }}
-        <a href="{{.RelPermalink}}" class="btn btn-outline-primary mx-2">&raquo; Nächste</a>
-        {{ end }}
-    </div>
+</article>
+{{- if .details -}}
+{{ with .Context }}
+<nav class="d-flex justify-content-center py-4">
+    {{ with .PrevInSection }}
+    <a href="{{.RelPermalink}}" class="btn btn-outline-primary mx-2">&laquo; Vorherige</a>
     {{ end }}
-    {{- end -}}
-</div>
+    {{ with .Parent }}
+    <a href="{{.RelPermalink}}" class="btn btn-outline-primary mx-2">Alle anzeigen</a>
+    {{ end }}
+    {{ with .NextInSection }}
+    <a href="{{.RelPermalink}}" class="btn btn-outline-primary mx-2">&raquo; Nächste</a>
+    {{ end }}
+</nav>
+{{ end }}
+{{- end -}}

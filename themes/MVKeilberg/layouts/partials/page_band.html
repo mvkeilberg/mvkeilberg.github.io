@@ -1,0 +1,9 @@
+<!-- Blue band with the title and the description of a page -->
+<div class="page-band">
+    <div class="container">
+        <h1>{{ .Title }}</h1>
+        {{- with .Params.description }}
+        <p class="lead">{{ . }}</p>
+        {{- end }}
+    </div>
+</div>

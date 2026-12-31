@@ -13,6 +13,6 @@ Freut euch auf einen besonderen Abend: Am Samstag, 18. April 2026, heißt der Mu
 
 Ab 19:00 Uhr eröffnet die Schwind Brauerei mit ihrem offiziellen Bieranstich den Genussabend. Zum Aschaffenburger Bier servieren wir böhmische Blasmusik sowie eine herzhafte Vesper.
 
-Gemeinsam feiern, genießen und anstoßen – seid dabei! Ort: Vereinsheim Keilberg, Hauptstraße 35, 63856 Bessenbach-Keilberg
+Gemeinsam feiern, genießen und anstoßen. Seid dabei! Ort: Vereinsheim Keilberg, Hauptstraße 35, 63856 Bessenbach-Keilberg
 
 Karten sind bei allen aktiven Musikern sowie unter 0176 431 44286 zum Preis von 5 € erhältlich.

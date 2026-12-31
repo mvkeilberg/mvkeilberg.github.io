@@ -29,7 +29,7 @@ Diese Daten werden benötigt, um die Inhalte unserer Website korrekt auszuliefer
 
 Die Rechtsgrundlage für die Verarbeitung ist **Art. 6 Abs. 1 lit. f DSGVO** (berechtigtes Interesse an einer sicheren und effizienten Bereitstellung unseres Online-Angebots).  
 
-GitHub verarbeitet die genannten Daten auch in den USA. Für die Übermittlung personenbezogener Daten in die USA stützt sich GitHub auf das **EU–US Data Privacy Framework (DPF)**.  
+GitHub verarbeitet die genannten Daten auch in den USA. Für die Übermittlung personenbezogener Daten in die USA stützt sich GitHub auf das **EU-US Data Privacy Framework (DPF)**.  
 GitHub/Microsoft ist unter diesem Abkommen zertifiziert und verpflichtet sich damit, die europäischen Datenschutzstandards einzuhalten.  
 Weitere Informationen finden Sie in der [Datenschutzerklärung von GitHub](https://docs.github.com/de/site-policy/privacy-policies/github-privacy-statement).  
 

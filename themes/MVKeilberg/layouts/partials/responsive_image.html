@@ -23,6 +23,10 @@
 			{{- if $i }}, {{ end -}}{{- ($src.Resize (print . "x webp " $filter ) ).RelPermalink }} {{ . }}w
 		{{- end -}}
 	{{- end -}}
+{{- end -}}
+{{- /* Small originals: also offer the full width, the steps above would drop up to 319 px */ -}}
+{{- if and (gt $src.Width 320) (lt $src.Width 1920) (ne (mod $src.Width 320) 0) -}}
+	, {{ ($src.Resize (print $src.Width "x webp q88 " $filter ) ).RelPermalink }} {{ $src.Width }}w
 {{- end -}}" sizes="
 {{- with .widths -}}
 {{- range $input_key, $input_percentage := . -}}

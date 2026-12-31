@@ -1,7 +1,7 @@
 ---
 title: "Musikverein Keilberg e.V."
 caption: "Willkommen beim Musikverein Keilberg e.V."
-description: "Tradition, Leidenschaft und Musik – gemeinsam erleben!"
+description: "Tradition, Leidenschaft und Musik gemeinsam erleben!"
 
 image: "/images/index/Gruppenfoto.png"
 image_title: "Musikverein Keilberg Orchester"
@@ -15,5 +15,5 @@ image_title: "Musikverein Keilberg Orchester"
 vereinsheim:
   image: "/images/vereinsheim.jpg"
   title: "Unser Vereinsheim"
-  text: "Der Gesangverein Liedertafel und der Musikverein Keilberg nutzen und betreiben das Vereinsheim gemeinsam. Es bietet den perfekten Raum für die wöchentliche Probenarbeit und Vereinsveranstaltungen. Es dient der Gemeinschaft und dem geselligen Austausch unter den Mitgliedern. Das Vereinsheim steht ausschließlich Vereinen zur Verfügung und kann nicht von vereinsfremden Privatpersonen gemietet werden."
+  text: "Unser Vereinsheim in der Hauptstraße 32-34 in Keilberg ist der Mittelpunkt unseres Vereinslebens. Gemeinsam mit dem Gesangverein Liedertafel betreiben und nutzen wir die Räume für unsere wöchentlichen Proben, Veranstaltungen und geselligen Zusammenkünfte. Unser Vereinsheim steht ausschließlich Vereinen zur Verfügung und kann nicht von vereinsfremden Privatpersonen gemietet werden."
 ---

@@ -1,11 +1,9 @@
 {{ define "content" }}
-
 <div class="container pb-3">
     <div class="row justify-content-center pt-3">
-        <div class="col-lg-6 pt-3">
-            {{ partial "contentCard.html" (dict "Context" . "Title" .Params.Title "Subtitle"
-            .Params.Subtitle "Content" .Content "Images" .Params.Resources.Images "widths" (dict "lg" 50) "details"
-            true) }}
+        <div class="col-xl-10">
+            {{ partial "contentCard.html" (dict "Context" . "Title" .Title "Subtitle" .Params.Subtitle
+            "Content" .Content "Images" .Params.Resources.Images "widths" (dict "md" 40) "details" true) }}
         </div>
     </div>
 </div>

@@ -76,15 +76,9 @@
     }
 </style>
 
-<div class="container pt-4 pb-5" id="silvester">
-    <div class="row text-center">
-        <div class="col-lg-10 mx-auto">
-            <h1 class="fw-bold text-primary">{{ .Title }}</h1>
-            <p class="lead text-muted">{{ .Params.description }}</p>
-        </div>
-    </div>
-
-    <div class="row mt-5 align-items-start">
+{{ partial "page_band.html" . }}
+<div class="container py-5" id="silvester">
+    <div class="row align-items-start">
         <div class="col-lg-8">
             <div class="rounded-3 shadow-sm border" style="height: 65vh; min-height: 420px; overflow: hidden;">
                 <div id="map" style="height: 100%; width: 100%;"></div>

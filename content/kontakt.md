@@ -1,10 +1,10 @@
 ---
 title: "Kontakt"
 layout: "contact"
-description: "Nehmen Sie mit uns Kontakt auf – wir freuen uns auf Ihre Nachricht!"
+description: "Nehmen Sie mit uns Kontakt auf. Wir freuen uns auf Ihre Nachricht!"
 href: "/kontakt"
 btn_text: "Jetzt Kontaktieren"
-preview_text: "Lust auf Musik? Kontaktieren Sie uns!"
+preview_text: "Sie haben Fragen zu unserem Verein oder möchten selbst mitspielen? Wir freuen uns auf Ihre Nachricht!"
 image: "/images/index/Gruppenfoto.png"
 address_1: "Im Wiesengrund 16"
 address_2: "63856 Bessenbach"
@@ -13,7 +13,7 @@ homepage: "https://mvkeilberg.de"
 
 mitgliedschaft:
   title: "Mitglied werden"
-  description: "Werden Sie Teil unserer musikalischen Familie! Der Musikverein Keilberg freut sich über neue Mitglieder, die unsere Gemeinschaft bereichern möchten – sei es als Musiker oder förderndes Mitglied."
+  description: "Werden Sie Teil unserer musikalischen Familie! Der Musikverein Keilberg freut sich über neue Mitglieder, die unsere Gemeinschaft bereichern möchten, sei es als Musiker oder förderndes Mitglied."
   instructions: "Laden Sie sich unseren Mitgliedsantrag herunter, füllen Sie ihn aus und senden Sie ihn uns per Post oder E-Mail zu."
   form_url: "/pdf/MVK_Erklaerung_25-01.pdf"
   btn_text: "Mitgliedsantrag herunterladen"

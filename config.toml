@@ -55,7 +55,5 @@ ustid = ""
 
 ################################ German Language ########################
 [languages.de]
-languageName = "De"
-languageCode = "de-de"
 weight = 2
 copyright = "Copyright &copy; 2025 Musikverein Keilberg e.V."

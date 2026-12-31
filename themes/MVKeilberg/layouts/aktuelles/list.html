@@ -1,59 +1,28 @@
 {{ define "content" }}
-{{- $odd := true}}
-<div class="d-none d-md-block">
-    <div class="container">
-        <div class="row text-center">
-            <div class="col-lg-10 mx-auto">
-                <h1 class="fw-bold text-primary">{{ .Title }}</h1>
-                <p class="lead text-muted">{{ .Params.description }}</p>
-            </div>
-        </div>
-        <div class="row justify-content-center pb-3">
-            <div class="col-md-6 col-sm-10">
-                <div class="row">
-                    {{ range .Pages.ByPublishDate.Reverse }}
-                    {{if $odd}}
-                    <div class="col-lg-12 pt-3">
-                        {{ partial "contentCard.html" (dict "Context" . "Title" .Params.Title "Subtitle"
-                        .Params.Subtitle "Content" .Content "Images" .Params.Resources.Images "widths"
-                        (dict "md" 50 "sm" 85 )) }} </div>
-                    {{ end }}
-                    {{$odd = not $odd}}
-                    {{ end }}
-                </div>
-            </div>
-            <div class="col-md-6 col-sm-10">
-                <div class="row">
-                    {{$odd = false}}
-                    {{ range .Pages.ByPublishDate.Reverse }}
-                    {{if $odd}}
-                    <div class="col-lg-12 pt-3">
-                        {{ partial "contentCard.html" (dict "Context" . "Title" .Params.Title "Subtitle"
-                        .Params.Subtitle "Content" .Content "Images" .Params.Resources.Images "widths" (dict "md" 50
-                        "sm" 85 )) }} </div>
-                    {{ end }}
-                    {{$odd = not $odd}}
-                    {{ end }}
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-<div class="d-block d-md-none">
-    <div class="container">
-        <div class="row text-center">
-            <div class="col-lg-10 mx-auto">
-                <h1 class="fw-bold text-primary">{{ .Title }}</h1>
-                <p class="lead text-muted">{{ .Params.description }}</p>
-            </div>
-        </div>
+{{ partial "page_band.html" . }}
+<div class="container">
+    <div class="news-list">
         {{ range .Pages.ByPublishDate.Reverse }}
-        <div class="row justify-content-center pt-3">
-            <div class="col-md-8 col-sm-10 pt-3">
-                {{ partial "contentCard.html" (dict "Context" . "Title" .Params.Title "Subtitle" .Params.Subtitle
-                "Content" .Content "Images" .Params.Resources.Images "widths" (dict "md" 50 "sm" 85 )) }} </div>
-        </div>
+        {{ partial "contentCard.html" (dict "Context" . "Title" .Title "Subtitle" .Params.Subtitle
+        "Content" .Content "Images" .Params.Resources.Images "widths" (dict "md" 40) "teaser" true) }}
         {{ end }}
     </div>
 </div>
+
+<script>
+    // Drop the fade and the "Weiterlesen" link where the whole text fits.
+    // Without JavaScript every teaser keeps its link.
+    (() => {
+        const update = (card) => {
+            card.classList.add("is-cut");
+            const text = card.querySelector(".news-content");
+            card.classList.toggle("is-cut", text.scrollHeight > text.clientHeight + 1);
+        };
+        const cards = document.querySelectorAll(".news-teaser");
+        const updateAll = () => cards.forEach(update);
+        updateAll();
+        window.addEventListener("resize", updateAll);
+        document.fonts.ready.then(updateAll);
+    })();
+</script>
 {{ end }}
