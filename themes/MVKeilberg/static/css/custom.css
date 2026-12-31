@@ -183,36 +183,48 @@ strong {
   }
 }
 
-/* Same height on all pages, room for three lines of text. The home page is
-   higher because of the photo. */
-@media (min-width: 992px) {
+/* The coat of arms as a line drawing. On phones it is a pale background behind
+   the text, with the same size on all pages. */
+.page-band {
+  position: relative;
+  isolation: isolate;
+}
+
+.crest {
+  position: absolute;
+  z-index: -1;
+  top: 1rem;
+  right: 0.75rem;
+  height: min(100% - 2rem, 12.8rem);
+  opacity: 0.25;
+}
+
+/* From tablets on it stands next to the text */
+@media (min-width: 768px) {
+  /* Same height on all pages. The home page is higher because of the photo. */
   .page-band {
     min-height: 16rem;
   }
-}
 
-/* The coat of arms as a line drawing on the right side of the band.
-   Only where there is room next to the text. */
-.crest {
-  display: none;
-}
-
-@media (min-width: 1200px) {
   .page-band > .container {
     position: relative;
   }
 
   .page-band > .container > p {
-    max-width: 38rem;
+    max-width: 26rem;
   }
 
   .crest {
-    display: block;
-    position: absolute;
     /* Same distance to the upper and the lower edge of the band */
     top: -1.4rem;
-    right: 0.75rem;
     height: 12.5rem;
+    opacity: 1;
+  }
+}
+
+@media (min-width: 992px) {
+  .page-band > .container > p {
+    max-width: 38rem;
   }
 }
 
