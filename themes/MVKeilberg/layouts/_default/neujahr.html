@@ -264,16 +264,8 @@
             return COLORS[(i >= 0 ? i : tourOrder.length) % COLORS.length];
         }
 
-        // On 30 December there is often only one group. Its number would be confusing then,
-        // because the two numbered tours are on New Year's Eve.
+        // With only one group on its way, a number would be confusing.
         let singleGroup = false;
-
-        function isSingleGroup(groups, now) {
-            const day = new Intl.DateTimeFormat("en-CA", {
-                timeZone: "Europe/Berlin", month: "2-digit", day: "2-digit"
-            }).format(new Date(now * 1000));
-            return groups.length === 1 && day === "12-30";
-        }
 
         function titleFor(name) {
             return singleGroup ? "Unsere Tour" : name;
@@ -362,6 +354,7 @@
                     m.setLatLng([g.lat, g.lon]);
                     if (m._look !== look) {
                         m.setIcon(iconFor(g.name, stale));
+                        m.getElement().title = titleFor(g.name);
                         m._look = look;
                     }
                     m.setPopupContent(popup);
@@ -416,7 +409,7 @@
             }
             const now = Number.isFinite(Number(data && data.now)) ? Number(data.now) : Math.floor(Date.now() / 1000);
             const groups = readGroups(data);
-            singleGroup = isSingleGroup(groups, now);
+            singleGroup = groups.length === 1;
             renderLegend(groups, now);
             renderMarkers(groups, now);
             fitIfNeeded(groups);
