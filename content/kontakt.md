@@ -1,10 +1,10 @@
 ---
 title: "Kontakt"
 layout: "contact"
-description: "Sie haben Fragen zu unserem Verein oder möchten selbst mitspielen? Wir freuen uns auf Ihre Nachricht!"
+description: "Sie haben Fragen zu unserem Verein oder möchten selbst bei uns mitspielen? Wir freuen uns auf Ihre Nachricht!"
 href: "/kontakt"
 btn_text: "Jetzt Kontaktieren"
-preview_text: "Sie haben Fragen zu unserem Verein oder möchten selbst mitspielen? Wir freuen uns auf Ihre Nachricht!"
+preview_text: "Sie haben Fragen zu unserem Verein oder möchten selbst bei uns mitspielen? Wir freuen uns auf Ihre Nachricht!"
 image: "/images/index/Gruppenfoto.png"
 address_1: "Im Wiesengrund 16"
 address_2: "63856 Bessenbach"
