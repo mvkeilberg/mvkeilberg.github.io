@@ -14,4 +14,3 @@ resources:
 
 
 Als Gastverein können wir uns somit in der Öffentlichkeit präsentieren und uns gegenseitig unterstützen. 
-Durch unsere beiden Star-Sänger Roger und Marco wird jeder Festbesuch mit Gesang , Trinksprüchen und jeder Menge Humor zu einer lustigen Gaudi.

@@ -2,6 +2,7 @@
 date: 2023-02-19T08:20:34+01:00
 title: "Kartoffelbraten"
 layout: veranstaltungen
+draft: true
 resources:
     images:
     - title: Feuer
