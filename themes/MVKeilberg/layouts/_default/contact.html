@@ -8,8 +8,8 @@
             <p class="text-muted">
                 {{ .Params.address_1 }}, {{ .Params.address_2 }} <br>
                 <strong>Email:</strong>
-                <a href="mailto:{{ .Params.email | replaceRE " \\[at\\]" "@" }}" class="text-primary">
-                    {{ .Params.email | replaceRE "\\[at\\]" "@" }}
+                <a href="mailto:{{ .Params.email | replaceRE "\\s*\\[at\\]\\s*" "@" }}" class="text-primary">
+                    {{ .Params.email | replaceRE "\\s*\\[at\\]\\s*" "@" }}
                 </a><br>
                 {{ if .Params.phone }}
                 <strong>Telefon:</strong> {{ .Params.phone }}<br>
@@ -30,8 +30,8 @@
                     {{ end }}
                     {{ if .email }}
                     <small class="d-block text-muted"><strong>Email:</strong>
-                        <a href="mailto:{{ .email | replaceRE " \\[at\\]" "@" }}" class="text-primary">
-                            {{ .email | replaceRE "\\[at\\]" "@" }}
+                        <a href="mailto:{{ .email | replaceRE "\\s*\\[at\\]\\s*" "@" }}" class="text-primary">
+                            {{ .email | replaceRE "\\s*\\[at\\]\\s*" "@" }}
                         </a>
                     </small>
                     {{ end }}
