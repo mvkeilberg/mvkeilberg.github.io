@@ -452,3 +452,60 @@ strong {
     grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
   }
 }
+
+/* Contact page: labels in a fixed column, so that every value starts at the
+   same edge and no address or number breaks in the middle */
+.contact-data {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  row-gap: 0.4rem;
+  margin: 0;
+  line-height: 1.45;
+}
+
+.contact-data dt {
+  font-weight: 600;
+}
+
+.contact-data dd {
+  margin: 0;
+}
+
+.contact-data a {
+  color: var(--bs-primary);
+}
+
+/* The two chairmen: below each other on phones and tablets, side by side on desktops */
+.contact-board {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+
+.contact-board h4 {
+  margin-bottom: 0.5rem;
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--bs-primary);
+}
+
+@media (min-width: 992px) {
+  .contact-board {
+    grid-template-columns: auto auto;
+    justify-content: start;
+    gap: 1.25rem;
+  }
+
+  /* Smaller, so that the email address fits next to the second column */
+  .contact-board .contact-data {
+    grid-template-columns: max-content max-content;
+    column-gap: 0.6rem;
+    font-size: 0.875rem;
+  }
+}
+
+@media (min-width: 1200px) {
+  .contact-board {
+    gap: 2.5rem;
+  }
+}
